@@ -5,10 +5,7 @@ obj/
 *.cache
 .vs/
 
-# Modelos de Revit (pesados; se guardan aparte)
-*.rvt
 *.rfa
-*.000[0-9].rvt
 *.bak
 
 # Python
