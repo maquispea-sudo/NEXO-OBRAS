@@ -1,0 +1,25 @@
+﻿# Compilados de Visual Studio (se regeneran)
+bin/
+obj/
+*.pdb
+*.cache
+.vs/
+
+# Modelos de Revit (pesados; se guardan aparte)
+*.rvt
+*.rfa
+*.000[0-9].rvt
+*.bak
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Repo vacío creado por GitHub (su README se copió a la raíz)
+NEXO OBRASS/
+
+# Sistema
+Thumbs.db
+desktop.ini
+.env
