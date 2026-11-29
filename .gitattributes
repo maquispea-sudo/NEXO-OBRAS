@@ -3,3 +3,6 @@
 
 # Las fuentes del desafío conservan sus bytes, incluso los saltos de línea CSV.
 desafio_3/* -text
+
+# El botón de Windows necesita saltos de línea CRLF (también al descargar el ZIP)
+*.bat text eol=crlf
