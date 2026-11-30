@@ -1,0 +1,36 @@
+{
+  "descripcion": "Reglas para cualquier modelo sin archivo propio. Son prudentes: lo que no tiene evidencia de concreto estructural queda como NO PRESUPUESTADO (por revisar) en lugar de cobrarse. Para una obra nueva, copia este archivo como reglas/<nombre del modelo>.json y ajústalo.",
+  "esp_aligerado": 0.0875,
+  "ladrillo_m2": 8.33,
+  "e_losa": 0.20,
+  "fc_defecto": 280,
+  "cota_terreno": 0.0,
+  "esponjamiento": 1.25,
+  "sep_anclaje": 2.5,
+  "fc_columnas_por_material": true,
+  "volumen_rampas_parametro": "I:04_VOLUMEN",
+  "palabras": {
+    "subzapata": ["SUB-ZAPATA", "SUBZAPATA"],
+    "concreto_simple": ["CONCRETO SIMPLE", "HORMIGÓN EN MASA", "CICLÓPEO"],
+    "cimiento_muro_tipo": ["MURO"],
+    "cimiento_muro_familia": ["CIMENTACIÓN DE MURO"],
+    "losa": ["LOSA"],
+    "placa": ["PLACA"],
+    "aligerado": ["ALIGERAD"],
+    "albanileria": ["ALBAÑILERIA", "ALBAÑILERÍA"],
+    "muro_anclado": ["ANCLAJE", "ANCLADO"],
+    "bovedilla": ["BOVEDILLA"]
+  },
+  "cuantias": {
+    "ZAP": 60, "CIMM": 60, "LOSC": 90, "MUR": 90, "COL": 160, "PLA": 120, "VIG": 130,
+    "VCH": 90, "LMA": 90, "ALI": 45, "ESC": 80, "RAM": 80, "ALB": 30
+  },
+  "no_presupuestar": {
+    "nota": "Material principal, nombre de tipo o espesor que indican acabado, relleno o elemento no estructural.",
+    "materiales": ["MORTERO", "EXCAVACI", "RELLENO", "YESO", "PINTURA", "CERÁMIC", "CERAMIC", "TIERRA", "AISLA", "TARRAJEO", "ENLUCIDO", "MADERA", "VIDRIO", "PORCELANATO", "DRYWALL", "PLACA DE YESO"],
+    "tipos": ["ACABADO", "TARRAJEO", "ENLUCIDO", "CONTRAPISO", "PORCELANATO", "ZÓCALO", "CIELO RASO", "FALSO PISO"],
+    "espesor_minimo_m": 0.10,
+    "exigir_concreto_en": ["OST_Walls", "OST_Floors"],
+    "evidencia_concreto": ["CONCRETO", "HORMIG", "CONCRETE", "C°A°", "CºAº", "PLACA", "ALIGERAD", "LOSA", "ALBAÑILERIA", "ALBAÑILERÍA"]
+  }
+}

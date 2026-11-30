@@ -1,0 +1,36 @@
+{
+  "descripcion": "Reglas de metrado del modelo REP0-MOD2-R02 (Arequipa). Reproducen exactamente el presupuesto v4: no cambiar sin regenerar y revisar el presupuesto.",
+  "esp_aligerado": 0.0875,
+  "ladrillo_m2": 8.33,
+  "e_losa": 0.20,
+  "fc_defecto": 280,
+  "cota_terreno": 0.0,
+  "esponjamiento": 1.25,
+  "sep_anclaje": 2.5,
+  "fc_columnas_por_material": true,
+  "volumen_rampas_parametro": "I:04_VOLUMEN",
+  "palabras": {
+    "subzapata": ["SUB-ZAPATA"],
+    "concreto_simple": ["CONCRETO SIMPLE"],
+    "cimiento_muro_tipo": ["MURO"],
+    "cimiento_muro_familia": ["CIMENTACIÓN DE MURO"],
+    "losa": ["LOSA"],
+    "placa": ["PLACA"],
+    "aligerado": ["ALIGERAD"],
+    "albanileria": ["ALBAÑILERIA"],
+    "muro_anclado": ["ANCLAJE"],
+    "bovedilla": ["BOVEDILLA"]
+  },
+  "cuantias": {
+    "ZAP": 60, "CIMM": 60, "LOSC": 90, "MUR": 90, "COL": 160, "PLA": 120, "VIG": 130,
+    "VCH": 90, "LMA": 90, "ALI": 45, "ESC": 80, "RAM": 80, "ALB": 30
+  },
+  "no_presupuestar": {
+    "nota": "Vacío a propósito: en este modelo ya se revisó elemento por elemento y no hay acabados ni rellenos modelados como estructura.",
+    "materiales": [],
+    "tipos": [],
+    "espesor_minimo_m": 0,
+    "exigir_concreto_en": [],
+    "evidencia_concreto": []
+  }
+}

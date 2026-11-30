@@ -185,7 +185,7 @@ def construir(ruta_json, salida):
     CUA = {}
     for g, v in list(GRUPOS.items()) + [("ALB", ("ALBAÑILERIA ARMADA",) + (None,) * 5 + (30,))]:
         wsS.cell(r, 1, v[0]).font = f9
-        x = wsS.cell(r, 4, v[6]); x.font = fin9; x.number_format = N2
+        x = wsS.cell(r, 4, M.REGLAS.get("cuantias", {}).get(g, v[6])); x.font = fin9; x.number_format = N2   # cuantía de las reglas de la obra
         CUA[g] = f"{SS}!$D${r}"; r += 1
     r += 1
     wsS.cell(r, 1, "CRITERIOS DE METRADO").font = f9b; r += 1
@@ -440,7 +440,7 @@ def construir(ruta_json, salida):
     # Se usan los metrados SIN redondear (total de la Hoja de Metrados), no los del presupuesto ya redondeados a 2
     # decimales: así el acero (concreto x cuantía), el ladrillo, el curado y la eliminación no arrastran el redondeo.
     EXACTO = dict(TOT_M); EXACTO["exm"] = f"{SS}!$M${rt}"
-    ex = lambda k: EXACTO.get(k, MET[k])
+    ex = lambda k: EXACTO.get(k, MET.get(k, "0"))   # partida ausente en el modelo (p. ej. sin aligerado) = 0
     alias = {"SOLADO": ex("sol"), "EXM": ex("exm"), "EXZ": ex("exz"),
              "AREA_ALI": ex("e_ALI"), "FPISO": ex("fpi"), "ENC_TOTAL": "+".join(ex(k) for k in MET if k.startswith("e_")), "VOL_ALB": f"{round(sum(f['vol'] for f in filas if f['g'] == 'ALB'), 4)}"}
     alias.update({k: ex(k) for k in MET})
@@ -536,11 +536,60 @@ def construir(ruta_json, salida):
     x = wsI.cell(ri + 1, 6, f"=F{ri}-Presupuesto!F{pos['cd']}"); x.number_format = N2; x.font = f8
     for c, w in zip("ABCDEFG", (12, 50, 7, 13, 10, 13, 70)): wsI.column_dimensions[c].width = w
 
+    hoja_validacion(wb.create_sheet("Validación"), X["validacion"])
+
     for w in (wsP, wsA, wsI, wsM, wsS):
         w.sheet_view.showGridLines = False
     wb.calculation.fullCalcOnLoad = True
     wb.save(salida)
     return pos, son_fila
+
+
+def hoja_validacion(ws, v):
+    """Qué se cobró, qué NO y qué se asumió: revisar antes de usar el presupuesto (reglas por obra, fase 1)."""
+    ws["A1"] = "VALIDACIÓN DEL MODELO"; ws["A1"].font = f12b
+    ws["A2"] = (f"Reglas: 4_Python/reglas/{v['reglas']} · modelo {v['modelo']}. Lo NO presupuestado no se cobra: "
+                "revísalo y, si es estructura, corrige el modelo o las reglas y vuelve a generar.")
+    ws["A2"].font = f8
+    filas = [("Elementos del modelo", v["elementos"], ""), ("Presupuestados", v["presupuestados"], ""),
+             ("NO presupuestados (por revisar)", v["no_presupuestados"], "ver tabla abajo"),
+             ("Otros sin partida (categorías no estructurales, bovedillas)", v["otros_sin_partida"], ""),
+             ("Volumen del modelo (m3)", round(v["volumen_modelo_m3"], 2), ""),
+             ("Volumen presupuestado (m3)", round(v["volumen_presupuestado_m3"], 2), ""),
+             ("Volumen NO presupuestado (m3)", round(v["volumen_no_presupuestado_m3"], 2), ""),
+             (f"Elementos con f'c asumido {M.FC_DEFECTO} (sin f'c en tipo ni material)", len(v["fc_asumido"]), "ver tabla abajo"),
+             ("Elementos presupuestados sin nivel", v["sin_nivel"], ""),
+             ("Barras de acero modeladas", v["barras_modeladas"], "el acero se calcula por cuantías")]
+    r = 4
+    for a, b, c in filas:
+        ws.cell(r, 1, a).font = f9; x = ws.cell(r, 2, b); x.font = f9b; ws.cell(r, 3, c).font = f8; r += 1
+
+    def tabla(titulo, cab, datos):
+        nonlocal r
+        r += 1; ws.cell(r, 1, titulo).font = f9b; r += 1
+        for c, t in enumerate(cab, 1):
+            x = ws.cell(r, c, t); x.font = f8b; x.border = caja; x.alignment = CEN
+        r += 1
+        if not datos:
+            ws.cell(r, 1, "(ninguno)").font = f8; r += 1
+        for fila in datos:
+            for c, val in enumerate(fila, 1):
+                x = ws.cell(r, c, val); x.font = f8
+                if isinstance(val, float): x.number_format = N2
+            r += 1
+
+    ag = defaultdict(lambda: [0, 0.0])
+    for x in v["no_presupuestado"]:
+        k = (x["categoria"], x["tipo"] or "(sin tipo)", x["motivo"]); ag[k][0] += 1; ag[k][1] += x["vol"]
+    tabla("NO PRESUPUESTADO (por revisar)", ["Categoría", "Tipo", "N° elem.", "Volumen m3", "Motivo"],
+          [(c, t, n, round(vol, 2), m) for (c, t, m), (n, vol) in sorted(ag.items(), key=lambda kv: -kv[1][1])])
+    ag = defaultdict(lambda: [0, 0.0])
+    for x in v["fc_asumido"]:
+        k = (x["g"], x["tipo"] or "(sin tipo)"); ag[k][0] += 1; ag[k][1] += x["conc"]
+    tabla(f"f'c ASUMIDO {M.FC_DEFECTO} kg/cm2 (el tipo y el material no lo indican)", ["Grupo", "Tipo", "N° elem.", "Concreto m3", ""],
+          [(g, t, n, round(c, 2), "") for (g, t), (n, c) in sorted(ag.items(), key=lambda kv: -kv[1][1])])
+    for c, w in zip("ABCDE", (52, 44, 10, 13, 70)): ws.column_dimensions[c].width = w
+    ws.sheet_view.showGridLines = False
 
 
 if __name__ == "__main__":
